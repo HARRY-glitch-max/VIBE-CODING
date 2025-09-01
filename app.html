@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>AI Study Buddy</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <h1>🧠 AI Study Buddy</h1>
+
+  <textarea id="notes" placeholder="Paste your study notes here..."></textarea>
+  <button onclick="generateFlashcards()">Generate Flashcards</button>
+
+  <div id="flashcards" class="card-container"></div>
+
+  <script>
+    async function generateFlashcards() {
+      const notes = document.getElementById("notes").value;
+
+      const response = await fetch("/generate", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ notes: notes })
+      });
+
+      const data = await response.json();
+      const container = document.getElementById("flashcards");
+      container.innerHTML = '';
+
+      data.forEach(card => {
+        const cardElement = document.createElement("div");
+        cardElement.className = "card";
+        cardElement.innerHTML = `
+          <div class="front">${card.question}</div>
+          <div class="back">${card.answer}</div>
+        `;
+        container.appendChild(cardElement);
+      });
+    }
+  </script>
+</body>
+</html>
